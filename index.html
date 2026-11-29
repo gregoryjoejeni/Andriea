@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>For Andriea — Our Story Quest in 3D</title>
+  <meta name="description" content="An interactive 3D Indian birthday adventure and sky memory gallery for Andriea." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Full-screen 3D World Canvas -->
+  <canvas id="webgl-stage" aria-label="Interactive 3D Story Quest for Andriea"></canvas>
+
+  <!-- Uploaded romantic song (plays as soon as she touches / steps out) -->
+  <audio id="bgm-audio" src="./assets/bgm.mp3" loop preload="auto"></audio>
+
+  <!-- Subtle top progress line -->
+  <div class="progress-ribbon" aria-hidden="true">
+    <div class="progress-ribbon-fill" id="progress-fill"></div>
+  </div>
+
+  <!-- Minimal Top Game HUD (No bottom Continue footer!) -->
+  <header class="game-hud">
+    <div class="hud-left">
+      <div class="glass-pill quest-status-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="hud-time">7:30 AM</span>
+        <span class="sep">·</span>
+        <span id="hud-quest-num">Step 1 / 10</span>
+      </div>
+
+      <!-- Car FM Tamil Romantic Radio Toggle (appears when inside the car) -->
+      <button type="button" class="glass-pill radio-pill" id="car-radio-pill" hidden>
+        <span>📻</span>
+        <span id="car-radio-label">Play Tamil Car FM</span>
+      </button>
+    </div>
+
+    <div class="hud-right">
+      <button type="button" id="hint-btn" class="glass-pill action-pill" title="Highlight where to tap">
+        <span>💡</span>
+        <span>Hint</span>
+      </button>
+
+      <button type="button" id="bgm-toggle" class="glass-pill action-pill" aria-pressed="false">
+        <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span id="bgm-label">Music Off</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Quest Clue Banner (Top-center) -->
+  <div class="quest-clue-bar" id="quest-clue-bar">
+    <span class="clue-badge" id="clue-badge">🔍 Tap in 3D to Play</span>
+    <p class="clue-text" id="clue-text">
+      Something beside the bed is ringing to wake our morning — tap it to silence it!
+    </p>
+  </div>
+
+  <!-- Poetic Sky Gallery & Finale Overlay -->
+  <div class="finale-overlay" id="finale-overlay" hidden>
+    <div class="finale-header-row">
+      <span class="finale-kicker">✨ Tap Any Floating Photo in the Sky</span>
+      <button type="button" id="toggle-sky-gaze-btn" class="mini-glass-btn">Gaze at Sky ↑</button>
+    </div>
+    <h1 class="finale-title" id="finale-title">I Love You, Andriea</h1>
+    <div class="finale-poem" id="finale-romantic-note"></div>
+    <div class="finale-actions">
+      <button type="button" id="fireworks-btn" class="secondary-pill">🎆 Fireworks</button>
+      <button type="button" id="replay-btn" class="primary-pill">↺ Play Again</button>
+    </div>
+  </div>
+
+  <button type="button" id="restore-note-btn" class="glass-pill action-pill restore-note-btn" hidden>
+    💌 Read My Note · Tap Sky Photos
+  </button>
+
+  <div class="world-toast" id="world-toast" hidden></div>
+
+  <!-- =========================================================================
+       DISCOVERY MODALS
+       ========================================================================= -->
+  <div class="story-modal" id="mirror-modal" role="dialog" aria-modal="true" hidden>
+    <div class="modal-backdrop" data-close-modal="mirror-modal"></div>
+    <div class="modal-card sticky-modal-card">
+      <button type="button" class="modal-close" data-close-modal="mirror-modal" aria-label="Close">✕</button>
+      <span class="modal-tag">📌 Left On Your Mirror</span>
+      <p class="handwritten sticky-modal-text" id="opening-note-text"></p>
+      <button type="button" class="primary-pill modal-proceed-btn" data-close-modal="mirror-modal">
+        Step Outside ☀
+      </button>
+    </div>
+  </div>
+
+  <div class="story-modal" id="memory-modal" role="dialog" aria-modal="true" hidden>
+    <div class="modal-backdrop" data-close-modal="memory-modal"></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal="memory-modal" aria-label="Close">✕</button>
+      <span class="modal-tag">☕ Stop 1 · Karunya &amp; Campus CCD</span>
+      <h3>Our College Days</h3>
+      <div class="memory-photo-frame" id="karunya-photo-slot"></div>
+      <p class="memory-note" id="karunya-memory-note"></p>
+      <span class="memory-caption handwritten" id="karunya-memory-caption"></span>
+    </div>
+  </div>
+
+  <div class="story-modal" id="polaroid-modal" role="dialog" aria-modal="true" hidden>
+    <div class="modal-backdrop" data-close-modal="polaroid-modal"></div>
+    <div class="modal-card polaroid-card">
+      <button type="button" class="modal-close" data-close-modal="polaroid-modal" aria-label="Close">✕</button>
+      <div class="polaroid-frame">
+        <div class="polaroid-photo" id="red-door-modal-photo"></div>
+        <h3 class="handwritten polaroid-title" id="polaroid-modal-title"></h3>
+        <p class="polaroid-note" id="red-door-memory-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="story-modal" id="letter-modal" role="dialog" aria-modal="true" hidden>
+    <div class="modal-backdrop" data-close-modal="letter-modal"></div>
+    <div class="modal-card letter-card">
+      <button type="button" class="modal-close" data-close-modal="letter-modal" aria-label="Close">✕</button>
+      <div class="letter-head">
+        <span class="wax-seal" aria-hidden="true">♥</span>
+        <h3 class="handwritten">For My Andriea</h3>
+      </div>
+      <div class="letter-body" id="letter-typewriter-body"></div>
+      <div class="letter-foot">
+        <button type="button" id="letter-skip-btn" class="text-btn">Show full letter</button>
+        <button type="button" class="primary-pill small" data-close-modal="letter-modal">Look Up at the Sky ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="story-modal" id="sky-photo-modal" role="dialog" aria-modal="true" hidden>
+    <div class="modal-backdrop" data-close-modal="sky-photo-modal"></div>
+    <div class="modal-card sky-photo-card">
+      <button type="button" class="modal-close" data-close-modal="sky-photo-modal" aria-label="Close">✕</button>
+      <span class="modal-tag" id="sky-photo-tag">✨ Memory in the Stars</span>
+      <div class="sky-photo-frame" id="sky-photo-img-wrap"></div>
+      <h3 class="sky-photo-title" id="sky-photo-title"></h3>
+      <p class="sky-photo-poem" id="sky-photo-poem"></p>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
